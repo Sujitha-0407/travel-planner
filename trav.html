@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Travel Planner</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .page {
+      display: none;
+      padding: 20px;
+      text-align: center;
+    }
+    #page1 {
+      background: url('https://images.unsplash.com/photo-1502920917128-1aa500764ce7') no-repeat center center;
+      background-size: cover;
+      height: 100vh;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    #page1 input {
+      margin: 10px;
+      padding: 10px;
+      width: 250px;
+      border-radius: 5px;
+      border: none;
+    }
+    #page1 button {
+      padding: 10px 20px;
+      background-color: #ff9800;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    #page2 {
+      background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e') no-repeat center center;
+      background-size: cover;
+      color: white;
+      min-height: 100vh;
+    }
+    #map {
+      width: 90%;
+      height: 400px;
+      margin: 20px auto;
+      border: 2px solid white;
+      border-radius: 10px;
+    }
+    .options button {
+      margin: 10px;
+      padding: 10px 20px;
+      background-color: #2196f3;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #results {
+      background-color: rgba(0,0,0,0.5);
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px auto;
+      width: 80%;
+    }
+    #page3 {
+      background-color: #f0f8ff;
+      min-height: 100vh;
+    }
+    #pollForm label {
+      display: block;
+      margin: 10px;
+    }
+    #pollForm button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background-color: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #thankYou {
+      background: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb') no-repeat center center;
+      background-size: cover;
+      color: white;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2em;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Page 1 -->
+<div id="page1" class="page" style="display: flex;">
+  <h1>Plan Your Journey</h1>
+  <input type="text" id="name" placeholder="Your Name" />
+  <input type="text" id="currentPlace" placeholder="Current Place" />
+  <input type="date" id="dob" />
+  <input type="text" id="destination" placeholder="Place of Visiting" />
+  <input type="number" id="days" placeholder="Number of Days" />
+  <button onclick="goToPage2()">Continue</button>
+</div>
+
+<!-- Page 2 -->
+<div id="page2" class="page">
+  <h2>Your Travel Route</h2>
+  <div id="map"></div>
+  <div class="options">
+    <button onclick="showPlaces()">Places to Visit</button>
+    <button onclick="showHotels()">Best Hotels</button>
+    <button onclick="goToPage3()">Next</button>
+  </div>
+  <div id="results"></div>
+</div>
+
+<!-- Page 3 -->
+<div id="page3" class="page">
+  <h2>How was your trip?</h2>
+  <form id="pollForm">
+    <label><input type="radio" name="satisfaction" value="100%"> 😍 Excellent</label>
+    <label><input type="radio" name="satisfaction" value="80%"> 😊 Very Good</label>
+    <label><input type="radio" name="satisfaction" value="60%"> 🙂 Good</label>
+    <label><input type="radio" name="satisfaction" value="40%"> 😐 Okay</label>
+    <label><input type="radio" name="satisfaction" value="20%"> 😕 Poor</label>
+    <button type="button" onclick="submitPoll()">Submit</button>
+  </form>
+</div>
+
+<!-- Final Page -->
+<div id="thankYou" class="page">
+  <div>Thank you! Have a nice day 🌏✈️</div>
+</div>
+
+<script>
+  let currentPlace = '';
+  let destination = '';
+
+  function goToPage2() {
+    currentPlace = document.getElementById('currentPlace').value;
+    destination = document.getElementById('destination').value;
+    document.getElementById('page1').style.display = 'none';
+    document.getElementById('page2').style.display = 'block';
+    loadMap();
+  }
+
+  function loadMap() {
+    const map = new google.maps.Map(document.getElementById("map"), {
+      zoom: 6,
+      center: { lat: 20.5937, lng: 78.9629 },
+    });
+
+    const directionsService = new google.maps.DirectionsService();
+    const directionsRenderer = new google.maps.DirectionsRenderer();
+    directionsRenderer.setMap(map);
+
+    directionsService.route(
+      {
+        origin: currentPlace,
+        destination: destination,
+        travelMode: google.maps.TravelMode.DRIVING,
+      },
+      (response, status) => {
+        if (status === "OK") {
+          directionsRenderer.setDirections(response);
+        } else {
+          alert("Directions request failed due to " + status);
+        }
+      }
+    );
+  }
+
+  function showPlaces() {
+    const places = ["Heritage Fort", "River View Point", "Botanical Garden", "Historic Temple"];
+    document.getElementById("results").innerHTML =
+      "<h3>Famous Places Along the Route:</h3><ul>" +
+      places.map(p => `<li>${p}</li>`).join('') + "</ul>";
+  }
+
+  function showHotels() {
+    const hotels = ["Grand Palace Hotel", "Comfort Stay Inn", "Luxury View Resort", "Budget Lodge"];
+    document.getElementById("results").innerHTML =
+      "<h3>Best Hotels Along the Route:</h3><ul>" +
+      hotels.map(h => `<li>${h}</li>`).join('') + "</ul>";
+  }
+
+  function goToPage3() {
+    document.getElementById('page2').style.display = 'none';
+    document.getElementById('page3').style.display = 'block';
+  }
+
+  function submitPoll() {
+    const selected = document.querySelector('input[name="satisfaction"]:checked');
+    if (selected) {
+      document.getElementById('page3').style.display = 'none';
+      document.getElementById('thankYou').style.display = 'flex';
+    } else {
+      alert("Please select your satisfaction level.");
+    }
+  }
+</script>
+
+<!-- Google Maps API -->
+<script async defer
+  src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY">
+</script>
+
+</body>
+</html>
